@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scandolo Eco Resort · Cambará, PR</title>
+<meta name="description" content="Hospedagem, day use e restaurante no campo, em Cambará, norte do Paraná.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-cor.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Inter:wght@400;500;600&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* Scandolo v3 · claro, quente, editorial. Base: modelo enviado pelo cliente (cartão de hero arredondado, navegação em pílula de vidro,
+   carrossel de miniaturas, texto em onda, números). Cor vem das fotos; a interface é off-white, tinta quase preta e linhas finas. */
+:root{
+  --bg:#F1EFEA; --card:#FAF9F6; --ink:#141412; --ink-2:#2A2925; --muted:#6F6B64; --line:#DCD8CF;
+  --glass:rgba(22,21,19,.38); --glass-b:rgba(255,255,255,.16); --sol:#C98A3B; --folha:#7DCC33;
+  --r:28px; --r-s:16px; --pad:clamp(16px,3.4vw,48px); --max:1480px;
+  --display:"Inter Tight","Helvetica Neue",Arial,sans-serif; --text:"Inter","Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,.8,.12,1); --ease-io:cubic-bezier(.76,0,.24,1);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:400;letter-spacing:-.045em;line-height:.98}
+p{margin:0}
+::selection{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--sol);outline-offset:3px;border-radius:6px}
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seta-ne{display:inline-block;width:.9em;height:.9em;transition:transform .5s var(--ease)}
+a:hover .seta-ne,button:hover .seta-ne{transform:translate(2px,-2px) rotate(45deg)}
+
+/* ---------- Abertura (loader) ---------- */
+.loader{position:fixed;inset:0;z-index:200;background:var(--ink);color:var(--bg);display:grid;place-items:center;clip-path:inset(0 0 0 0)}
+.loader .marca{display:flex;align-items:center;gap:.9rem;font:500 clamp(2.4rem,7vw,6rem)/1 var(--display);letter-spacing:-.05em;overflow:hidden}
+.loader .marca span{display:inline-block;transform:translateY(110%)}
+.loader .num{position:absolute;right:var(--pad);bottom:var(--pad);font:300 clamp(3rem,9vw,8rem)/1 var(--display);letter-spacing:-.06em;font-variant-numeric:tabular-nums;opacity:.9}
+.loader .linha{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--folha),var(--sol))}
+.loader small{position:absolute;left:var(--pad);bottom:var(--pad);font:500 .78rem var(--text);letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+html:not(.js) .loader{display:none}
+
+/* ---------- Cursor ---------- */
+.cursor{position:fixed;z-index:150;top:0;left:0;pointer-events:none;mix-blend-mode:normal}
+.cursor .ponto{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
+.cursor .anel{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid rgba(20,20,18,.35);display:grid;place-items:center;font:600 .7rem var(--text);color:#fff;transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),background .35s,border-color .35s}
+.cursor.sobre .anel{width:64px;height:64px;margin:-32px 0 0 -32px;border-color:var(--ink)}
+.cursor.rotulo .anel{width:92px;height:92px;margin:-46px 0 0 -46px;background:var(--ink);border-color:var(--ink)}
+.cursor.rotulo .ponto{opacity:0}
+.cursor.claro .ponto{background:#fff}.cursor.claro .anel{border-color:rgba(255,255,255,.6)}
+@media (pointer:coarse){.cursor{display:none}}
+
+/* ---------- Progresso ---------- */
+.progresso{position:fixed;z-index:120;left:0;top:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--folha),var(--sol))}
+
+/* ---------- Navegação em pílula ---------- */
+.nav{position:fixed;z-index:100;top:calc(32px + env(safe-area-inset-top,0px));left:0;right:0;margin-inline:auto;width:min(calc(100% - 2*var(--pad) - 64px),1360px);
+  display:flex;align-items:center;gap:1.5rem;padding:10px 10px 10px 22px;border-radius:999px;color:#fff;
+  background:rgba(20,19,17,.28);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  transition:top .6s var(--ease),width .6s var(--ease),background .5s,color .5s,border-color .5s,box-shadow .5s,translate .6s var(--ease)}
+.nav.compacta{top:calc(14px + env(safe-area-inset-top,0px));width:min(calc(100% - 2*var(--pad)),1180px);background:rgba(250,249,246,.78);color:var(--ink);border-color:rgba(20,20,18,.08);box-shadow:0 18px 50px -20px rgba(20,20,18,.25)}
+.nav.oculta{translate:0 -160%}
+.nav .logo{display:flex;align-items:center;gap:.6rem;font:600 .9rem var(--display);letter-spacing:.18em;white-space:nowrap}
+.nav .logo svg{width:22px;height:22px;color:var(--folha)}
+.nav ul{position:relative;flex:1;display:flex;justify-content:center;gap:clamp(.6rem,1.8vw,2.1rem);margin:0;padding:0;list-style:none}
+.nav ul a{position:relative;display:block;padding:.45rem 0;font-size:.9rem;opacity:.86;transition:opacity .3s}
+.nav ul a:hover,.nav ul a.ativo{opacity:1}
+.nav .marcador{position:absolute;bottom:2px;height:1.5px;background:currentColor;border-radius:2px;transition:left .5s var(--ease),width .5s var(--ease),opacity .3s;opacity:0}
+.btn-pilula{display:inline-flex;align-items:center;gap:.55rem;padding:.78rem 1.25rem;border-radius:999px;border:1px solid currentColor;font-weight:500;font-size:.92rem;white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;transition:color .45s var(--ease),border-color .45s}
+.btn-pilula::before{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+.btn-pilula:hover::before{transform:scaleY(1)}
+.nav .btn-pilula:hover{color:#141412}
+.nav.compacta .btn-pilula:hover{color:#fff}
+.nav .btn-pilula:hover::before{background:#fff}
+.nav.compacta .btn-pilula:hover::before{background:var(--ink)}
+.nav .menu-btn{display:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);place-items:center}
+.nav.compacta .menu-btn{background:rgba(20,20,18,.06)}
+.nav .menu-btn i{display:block;width:18px;height:8px;border-block:1.5px solid currentColor;transition:transform .4s var(--ease)}
+.menu-aberto .nav .menu-btn i{transform:rotate(90deg)}
+.gaveta{position:fixed;z-index:99;inset:0;background:var(--ink);color:var(--bg);padding:140px var(--pad) 40px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at calc(100% - 60px) 60px);transition:clip-path .9s var(--ease-io);pointer-events:none}
+.menu-aberto .gaveta{clip-path:circle(150% at calc(100% - 60px) 60px);pointer-events:auto}
+.gaveta a{display:block;font:400 clamp(2.4rem,10vw,4rem)/1.1 var(--display);letter-spacing:-.05em;transform:translateY(30px);opacity:0;transition:transform .7s var(--ease),opacity .7s}
+.menu-aberto .gaveta a{transform:none;opacity:1}
+.gaveta small{color:#A6A29A}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;margin:16px;height:calc(100svh - 32px);min-height:620px;max-height:1000px;border-radius:var(--r);overflow:hidden;color:#fff;background:#1d1b17;isolation:isolate}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 0 0 100%)}
+.slide.on{clip-path:inset(0 0 0 0);z-index:1}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
+  linear-gradient(90deg,rgba(15,13,10,.62) 0%,rgba(15,13,10,.25) 45%,rgba(15,13,10,0) 70%),
+  linear-gradient(0deg,rgba(15,13,10,.55) 0%,rgba(15,13,10,0) 40%),linear-gradient(180deg,rgba(15,13,10,.35) 0%,rgba(15,13,10,0) 22%)}
+.hero-conteudo{position:absolute;z-index:3;left:clamp(24px,4.6vw,72px);bottom:clamp(28px,7vh,64px);right:clamp(24px,4.6vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2rem}
+.olho{font:500 .74rem/1.2 var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:.9;margin-bottom:1.2rem;display:block}
+.hero h1{font-size:clamp(2.6rem,5.4vw,5.4rem);font-weight:500;letter-spacing:-.055em;line-height:.96;max-width:13ch}
+.linha-m{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.linha-m > span{display:inline-block;will-change:transform}
+.hero .acoes{display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap}
+.btn-branco{display:inline-flex;align-items:center;gap:.7rem;padding:.75rem 1.2rem .75rem .75rem;border-radius:10px;background:#fff;color:var(--ink);font-weight:600;font-size:.92rem;transition:transform .5s var(--ease),box-shadow .5s}
+.btn-branco .play{width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .5s var(--ease)}
+.btn-branco:hover{box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+.btn-branco:hover .play{transform:scale(1.15) rotate(-8deg)}
+.btn-vidro{display:inline-flex;align-items:center;gap:.6rem;padding:.75rem 1.2rem;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);font-weight:500;font-size:.92rem;transition:background .4s}
+.btn-vidro:hover{background:rgba(255,255,255,.22)}
+.cartoes{display:grid;gap:12px;width:min(390px,32vw)}
+.cartao{position:relative;display:block;border-radius:var(--r-s);overflow:hidden;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);padding:18px 20px;transition:transform .6s var(--ease),background .4s}
+.cartao:hover{transform:translateY(-4px);background:rgba(22,21,19,.5)}
+.cartao .ico{position:absolute;right:18px;bottom:16px}
+.cartao strong{font:400 1.8rem/1 var(--display);letter-spacing:-.04em}
+.cartao strong small{font-size:.9rem;letter-spacing:0;margin-left:.25rem;opacity:.85}
+.cartao p{font-size:.84rem;opacity:.85;margin-top:.35rem}
+.cartao.foto{padding:0;height:150px}
+.cartao.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.cartao.foto:hover img{transform:scale(1.08)}
+.cartao.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,7,.78),rgba(10,9,7,0) 70%)}
+.cartao.foto .txt{position:absolute;z-index:2;left:20px;bottom:16px;right:56px}
+.cartao.foto .txt b{display:block;font:600 1.02rem var(--display);letter-spacing:-.02em}
+.cartao.foto .ico{z-index:2}
+.indice{position:absolute;z-index:3;left:clamp(14px,1.6vw,24px);top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:10px;font:500 .66rem var(--text);font-variant-numeric:tabular-nums;opacity:.85}
+.indice .trilho{position:relative;width:1px;height:90px;background:rgba(255,255,255,.3);overflow:hidden}
+.indice .trilho i{position:absolute;left:0;top:0;width:100%;height:0;background:#fff}
+.pontos{position:absolute;z-index:3;right:clamp(24px,4.6vw,72px);top:calc(50% - 30px);display:none}
+.hero .rolar{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);font:500 .66rem var(--text);letter-spacing:.2em;text-transform:uppercase;opacity:.7;display:grid;justify-items:center;gap:8px}
+.hero .rolar i{width:1px;height:36px;background:linear-gradient(#fff,transparent);animation:gota 2s var(--ease) infinite}
+@keyframes gota{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Seção 2: refúgio ---------- */
+.refugio{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,2.4vw,32px);padding-block:clamp(40px,4vw,60px) clamp(40px,5vw,72px)}
+.carrossel{position:relative}
+.trilho-mini{display:flex;gap:14px;overflow:hidden}
+.mini{flex:0 0 calc((100% - 3*14px)/4);aspect-ratio:1.62;border-radius:10px;overflow:hidden;position:relative;transition:flex-basis .7s var(--ease)}
+.mini img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.mini:hover img{transform:scale(1.08)}
+.mini::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 0 #fff;transition:box-shadow .4s}
+.mini.atual::after{box-shadow:inset 0 0 0 3px #fff}
+.trilho-mini .faixa{display:flex;gap:14px;width:100%;transition:transform .9s var(--ease)}
+.carrossel-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.contador{display:flex;align-items:center;gap:12px;font:600 .78rem var(--text);font-variant-numeric:tabular-nums}
+.contador span{color:var(--muted);font-weight:400}
+.contador i{position:relative;width:60px;height:1px;background:var(--line);overflow:hidden}
+.contador i b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(.25);transition:transform .9s var(--ease)}
+.setas{display:flex;gap:6px}
+.setas button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background .3s,color .3s}
+.setas button:hover{background:var(--ink);color:var(--bg)}
+.refugio-txt{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:42px;align-items:start}
+.refugio-txt h2{font-size:clamp(1.9rem,2.8vw,2.6rem);letter-spacing:-.045em;line-height:1.04;max-width:16ch}
+.refugio-txt p{color:var(--muted);font-size:.95rem;line-height:1.65;max-width:46ch;padding-top:.6rem}
+.onda{position:relative;margin-top:30px;height:clamp(150px,14vw,200px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.onda svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.onda text{font:600 30px var(--display);letter-spacing:.12em;fill:var(--ink);text-transform:uppercase}
+.lado{display:grid;gap:22px;align-content:start}
+.foto-grande{position:relative;border-radius:var(--r-s);overflow:hidden;aspect-ratio:1.55}
+.foto-grande img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+.selo{position:absolute;z-index:2;left:14px;top:14px;padding:.45rem .8rem;border-radius:999px;background:rgba(20,19,17,.38);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);color:#fff;font:600 .62rem var(--text);letter-spacing:.12em;text-transform:uppercase}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.numeros b{display:block;font:300 clamp(2.4rem,3.6vw,3.4rem)/1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.numeros span{display:block;margin-top:.7rem;font-size:.8rem;color:var(--muted)}
+.botoes-lado{display:grid;grid-template-columns:auto 1fr;gap:12px}
+.btn-borda{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem 1.4rem;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:.9rem;position:relative;overflow:hidden;isolation:isolate;transition:color .45s var(--ease),border-color .45s}
+.btn-borda::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:translateY(101%);transition:transform .55s var(--ease)}
+.btn-borda:hover{color:var(--bg);border-color:var(--ink)}
+.btn-borda:hover::before{transform:none}
+
+/* ---------- Títulos de seção ---------- */
+.secao{padding-block:clamp(64px,8vw,120px)}
+.cab-secao{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2rem;align-items:end;margin-bottom:clamp(36px,4.5vw,64px)}
+.cab-secao h2{font-size:clamp(3rem,7.2vw,7.6rem);letter-spacing:-.06em;line-height:.92;font-weight:400}
+.cab-secao p{color:var(--muted);max-width:40ch;justify-self:end;font-size:.95rem}
+.etiqueta{display:inline-flex;align-items:center;gap:.6rem;font:500 .74rem var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1.4rem}
+.etiqueta::before{content:"";width:28px;height:1px;background:currentColor}
+
+/* ---------- Acomodações: painéis que expandem ---------- */
+.paineis{display:flex;gap:12px;height:clamp(460px,60vh,640px)}
+.painel{position:relative;flex:1;min-width:0;border-radius:var(--r-s);overflow:hidden;color:#fff;transition:flex-grow .9s var(--ease);cursor:pointer;outline:none}
+.painel.ativo{flex-grow:3.4}
+.painel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.6s var(--ease),filter .9s}
+.painel:not(.ativo) img{filter:saturate(.75) brightness(.8)}
+.painel.ativo img{transform:scale(1.02)}
+.painel::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,10,8,.82) 0%,rgba(12,10,8,.1) 55%,rgba(12,10,8,.3) 100%)}
+.painel .vert{position:absolute;z-index:2;left:22px;bottom:24px;writing-mode:vertical-rl;transform:rotate(180deg);font:400 1.5rem var(--display);letter-spacing:-.03em;white-space:nowrap;transition:opacity .5s}
+.painel.ativo .vert{opacity:0}
+.painel .num{position:absolute;z-index:2;left:22px;top:20px;font:500 .74rem var(--text);font-variant-numeric:tabular-nums;opacity:.8}
+.painel .info{position:absolute;z-index:2;left:28px;right:28px;bottom:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1.5rem;opacity:0;transform:translateY(24px);transition:opacity .6s .15s,transform .8s .15s var(--ease);pointer-events:none}
+.painel.ativo .info{opacity:1;transform:none;pointer-events:auto}
+.painel h3{font-size:clamp(2rem,3.4vw,3.4rem);font-weight:400;letter-spacing:-.05em}
+.painel .info p{margin-top:.7rem;max-width:42ch;font-size:.95rem;opacity:.88}
+.painel .dados{display:flex;gap:1.6rem;margin-top:1rem;font-size:.84rem}
+.painel .dados b{display:block;font:500 1.05rem var(--display)}
+.painel .dados span{opacity:.7}
+.painel .vidro{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.15rem;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);font-weight:500;font-size:.9rem;white-space:nowrap;transition:background .4s,color .4s}
+.painel .vidro:hover{background:#fff;color:var(--ink)}
+
+/* ---------- Experiências: rolagem horizontal fixada ---------- */
+.exp{position:relative;overflow:hidden;background:var(--ink);color:var(--bg);border-radius:var(--r);margin:0 16px}
+.exp-pin{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,3vh,36px);padding-block:clamp(48px,7vh,80px)}
+.exp-cab{display:flex;justify-content:space-between;align-items:end;gap:2rem;padding-inline:clamp(24px,4.6vw,72px)}
+.exp-cab h2{font-size:clamp(2.8rem,6vw,6rem);letter-spacing:-.06em;line-height:.92}
+.exp-cab p{color:#A9A59C;max-width:34ch;font-size:.95rem}
+.exp-cab .etiqueta{color:#A9A59C}
+.exp-trilho{display:flex;gap:18px;padding-inline:clamp(24px,4.6vw,72px);will-change:transform;width:max-content}
+.exp-card{position:relative;flex:0 0 auto;width:clamp(280px,30vw,440px);height:clamp(340px,52vh,540px);border-radius:var(--r-s);overflow:hidden}
+.exp-card:nth-child(even){margin-top:clamp(20px,5vh,60px)}
+.exp-card img{position:absolute;inset:-6% -14%;width:128%;height:112%;object-fit:cover;will-change:transform}
+.exp-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,7,.85),rgba(10,9,7,0) 60%)}
+.exp-card .txt{position:absolute;z-index:2;left:24px;right:24px;bottom:22px}
+.exp-card .n{position:absolute;z-index:2;left:24px;top:20px;font:500 .74rem var(--text);font-variant-numeric:tabular-nums;color:#fff;opacity:.85}
+.exp-card h3{font-size:clamp(1.6rem,2.2vw,2.1rem);letter-spacing:-.045em;color:#fff}
+.exp-card p{margin-top:.5rem;color:rgba(255,255,255,.8);font-size:.9rem}
+.exp-barra{margin-inline:clamp(24px,4.6vw,72px);height:1px;background:rgba(241,239,234,.18);position:relative}
+.exp-barra i{position:absolute;inset:0;background:var(--bg);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- Restaurante ---------- */
+.rest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.rest-fotos{position:sticky;top:96px;height:calc(100vh - 140px);max-height:760px;border-radius:var(--r-s);overflow:hidden}
+.rest-fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(100% 0 0 0)}
+.rest-fotos img:first-child{clip-path:inset(0 0 0 0)}
+.rest-fotos .legenda{position:absolute;z-index:3;left:18px;bottom:18px;padding:.5rem .9rem;border-radius:999px;background:rgba(20,19,17,.4);backdrop-filter:blur(10px);color:#fff;font-size:.8rem}
+.rest-txt{display:grid;gap:1.6rem;padding-top:clamp(0px,4vw,40px)}
+.rest-txt h2{font-size:clamp(3rem,6vw,6rem);letter-spacing:-.06em;line-height:.92}
+.rest-txt > p{color:var(--muted);max-width:44ch}
+.rest > *,.duvidas > *,.refugio > *,.rest-txt > *{min-width:0}
+.rest-txt{grid-template-columns:minmax(0,1fr)}
+.abas{position:relative;display:flex;gap:.2rem;border-bottom:1px solid var(--line);margin-top:1rem;overflow-x:auto;scrollbar-width:none}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:0 0 auto}
+.abas button{padding:.9rem 1rem;color:var(--muted);font-weight:500;font-size:.92rem;transition:color .3s}
+.abas button[aria-selected="true"]{color:var(--ink)}
+.abas .marcador{position:absolute;bottom:-1px;height:2px;background:var(--ink);transition:left .6s var(--ease),width .6s var(--ease)}
+.prato{display:grid;grid-template-columns:1fr auto;gap:.2rem 1.2rem;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+.prato strong{font:400 1.35rem var(--display);letter-spacing:-.03em}
+.prato span{font-weight:600;font-variant-numeric:tabular-nums}
+.prato p{grid-column:1/-1;color:var(--muted);font-size:.9rem}
+.prato .pontilhado{display:none}
+.rest-passos{display:grid;gap:clamp(40px,8vh,90px);margin-top:3rem}
+.passo{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start;opacity:.35;transition:opacity .6s}
+.passo.on{opacity:1}
+.passo b{font:300 2.2rem/1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.passo h3{font-size:1.5rem;letter-spacing:-.04em}
+.passo p{color:var(--muted);margin-top:.4rem;font-size:.95rem}
+
+/* ---------- Galeria infinita ---------- */
+.galeria{overflow:hidden;display:grid;gap:14px;padding-block:8px}
+.fila{display:flex;gap:14px;width:max-content;will-change:transform}
+.fila button{flex:0 0 auto;height:clamp(200px,24vw,330px);border-radius:var(--r-s);overflow:hidden;position:relative}
+.fila button img{height:100%;width:auto;object-fit:cover;transition:transform 1.2s var(--ease),filter .6s}
+.fila button:hover img{transform:scale(1.06)}
+.fila button::after{content:attr(data-legenda);position:absolute;left:12px;bottom:12px;padding:.35rem .7rem;border-radius:999px;background:rgba(20,19,17,.45);backdrop-filter:blur(8px);color:#fff;font-size:.74rem;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s var(--ease)}
+.fila button:hover::after{opacity:1;transform:none}
+
+/* ---------- Visualizador ---------- */
+.lightbox{position:fixed;inset:0;z-index:160;display:grid;place-items:center;background:rgba(14,13,11,.92);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s}
+.lightbox.on{opacity:1;pointer-events:auto}
+.lightbox figure{margin:0;display:grid;gap:14px;justify-items:center}
+.lightbox img{max-width:min(92vw,1400px);max-height:80vh;border-radius:12px;object-fit:contain;transform:scale(.94);transition:transform .7s var(--ease)}
+.lightbox.on img{transform:none}
+.lightbox figcaption{color:#D8D4CB;font-size:.9rem}
+.lightbox .fechar,.lightbox .lb-ant,.lightbox .lb-prox{position:absolute;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;transition:background .3s,color .3s}
+.lightbox .fechar:hover,.lightbox .lb-ant:hover,.lightbox .lb-prox:hover{background:#fff;color:var(--ink)}
+.lightbox .fechar{top:22px;right:22px}.lightbox .lb-ant{left:22px;top:50%}.lightbox .lb-prox{right:22px;top:50%}
+.video-modal video{width:min(92vw,1280px);aspect-ratio:16/9;border-radius:14px;background:#000}
+
+/* ---------- Dúvidas ---------- */
+.duvidas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px);align-items:start}
+.duvidas h2{font-size:clamp(3rem,6vw,6rem);letter-spacing:-.06em;line-height:.92;position:sticky;top:110px}
+.pergunta{border-bottom:1px solid var(--line)}
+.pergunta:first-child{border-top:1px solid var(--line)}
+.pergunta button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.5rem 0;text-align:left;font:400 clamp(1.15rem,1.7vw,1.45rem) var(--display);letter-spacing:-.03em}
+.pergunta button i{flex:0 0 auto;position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);transition:background .4s,border-color .4s,transform .6s var(--ease)}
+.pergunta button i::before,.pergunta button i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;margin:-.75px 0 0 -6px;background:var(--ink);transition:transform .5s var(--ease),background .3s}
+.pergunta button i::after{transform:rotate(90deg)}
+.pergunta.on button i{background:var(--ink);border-color:var(--ink);transform:rotate(180deg)}
+.pergunta.on button i::before,.pergunta.on button i::after{background:var(--bg)}
+.pergunta.on button i::after{transform:rotate(0)}
+.resp{overflow:hidden;height:0}
+.resp p{padding:0 0 1.5rem;color:var(--muted);max-width:58ch}
+
+/* ---------- Reserva / contato ---------- */
+.reserva{position:relative;margin:0 16px;border-radius:var(--r);overflow:hidden;color:#fff;min-height:720px;display:grid;align-items:center}
+.reserva > img{position:absolute;inset:0;width:100%;height:120%;object-fit:cover;top:-10%}
+.reserva::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,12,9,.78) 0%,rgba(14,12,9,.45) 55%,rgba(14,12,9,.2) 100%)}
+.reserva .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(28px,5vw,80px);align-items:center;padding-block:clamp(56px,8vw,100px)}
+.reserva h2{font-size:clamp(3rem,6.4vw,6.6rem);letter-spacing:-.06em;line-height:.92}
+.reserva .sub{margin-top:1.4rem;max-width:40ch;color:rgba(255,255,255,.82)}
+.contatos{display:flex;flex-wrap:wrap;gap:10px;margin-top:2rem}
+.form{display:grid;gap:12px;padding:clamp(20px,2.4vw,30px);border-radius:var(--r-s);background:rgba(250,249,246,.9);color:var(--ink);backdrop-filter:blur(18px);box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
+.form h3{font-size:1.6rem;letter-spacing:-.04em;margin-bottom:.4rem}
+.form label{display:grid;gap:.35rem;font-size:.78rem;font-weight:600;color:var(--muted)}
+.form .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form select{width:100%;min-height:50px;padding:.6rem .9rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:500 .95rem var(--text);transition:border-color .3s,box-shadow .3s}
+.form input:focus,.form select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(20,20,18,.08)}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:.8rem;border-top:1px solid var(--line);margin-top:.2rem}
+.total strong{font:400 1.7rem var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.total span{font-size:.84rem;color:var(--muted)}
+.btn-preto{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:54px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;position:relative;overflow:hidden;isolation:isolate}
+.btn-preto::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#2d5f1b,var(--sol));transform:translateX(-101%);transition:transform .7s var(--ease)}
+.btn-preto:hover::before{transform:none}
+.form small{color:var(--muted);font-size:.76rem}
+
+/* ---------- Rodapé ---------- */
+.rodape{padding:clamp(64px,8vw,110px) 0 28px}
+.rodape .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:2rem;padding-bottom:clamp(40px,6vw,80px);border-bottom:1px solid var(--line)}
+.rodape h4{font:600 .74rem var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.rodape .cols a{display:block;padding:.2rem 0;transition:transform .4s var(--ease)}
+.rodape .cols a:hover{transform:translateX(6px)}
+.rodape .chamada{font:400 clamp(1.6rem,2.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.04em;max-width:16ch}
+.palavra{font:500 clamp(3.4rem,17.2vw,19rem)/.8 var(--display);letter-spacing:-.075em;margin:clamp(30px,5vw,60px) 0 18px;white-space:nowrap;display:flex;justify-content:space-between;overflow:hidden}
+.palavra span{display:inline-block;will-change:transform}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;color:var(--muted);font-size:.8rem}
+
+.whats{position:fixed;z-index:90;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#1E9E57;color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(30,158,87,.7);transition:transform .5s var(--ease)}
+.whats:hover{transform:scale(1.08) rotate(-6deg)}
+.whats::before{content:"";position:absolute;inset:0;border-radius:50%;animation:pulso 2.6s ease-out infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(30,158,87,.55)}80%,100%{box-shadow:0 0 0 20px rgba(30,158,87,0)}}
+
+/* Estados iniciais dos efeitos (só com JS e GSAP carregados) */
+.anim [data-revela]{clip-path:inset(0 0 100% 0)}
+.anim [data-revela] img{transform:scale(1.3)}
+.anim [data-sobe]{opacity:0;transform:translateY(40px)}
+
+/* ---------- Responsivo ---------- */
+@media (max-width:1180px){
+  .nav ul{display:none}
+  .nav .menu-btn{display:grid}
+  .nav{gap:.8rem}
+  .nav .logo{margin-right:auto}
+}
+@media (max-width:980px){
+  .refugio{grid-template-columns:1fr}
+  .hero-conteudo{grid-template-columns:1fr}
+  .cartoes{width:100%;grid-template-columns:1fr 1fr}
+  .cartao.foto{height:auto;min-height:110px}
+  .cab-secao{grid-template-columns:1fr}
+  .cab-secao p{justify-self:start}
+  .paineis{flex-direction:column;height:auto}
+  .painel{flex:none;height:110px;transition:height .9s var(--ease)}
+  .painel.ativo{height:480px}
+  .painel .vert{writing-mode:horizontal-tb;transform:none;left:22px;bottom:22px}
+  .rest,.duvidas{grid-template-columns:1fr}
+  .rest-fotos{position:relative;top:0;height:62vh}
+  .duvidas h2{position:static}
+  .reserva .wrap{grid-template-columns:1fr}
+  .rodape .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .nav{top:24px;width:calc(100% - 2*var(--pad) - 16px);padding:8px 8px 8px 16px}
+  .nav .btn-pilula{display:none}
+  .hero{margin:8px;height:calc(100svh - 16px);border-radius:22px}
+  .hero h1{font-size:clamp(2.4rem,11vw,3.4rem)}
+  .cartoes{display:none}
+  .indice,.hero .rolar{display:none}
+  .mini{flex-basis:calc((100% - 14px)/2)}
+  .refugio-txt{grid-template-columns:1fr;gap:1rem}
+  .numeros b{font-size:2.4rem}
+  .exp,.reserva{margin:0 8px}
+  .exp-card{width:78vw}
+  .form .duas{grid-template-columns:1fr}
+  .painel .info{grid-template-columns:1fr;left:20px;right:20px;gap:1rem}
+  .painel.ativo{height:520px}
+  .painel .vidro{justify-self:start}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" aria-hidden="true">
+  <div class="marca"><span>Scandolo</span></div>
+  <small>Eco Resort · Cambará, PR</small>
+  <div class="num">000</div>
+  <div class="linha"></div>
+</div>
+<div class="progresso" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><div class="anel"></div><div class="ponto"></div></div>
+
+<nav class="nav" aria-label="Menu principal">
+  <a class="logo" href="#inicio" data-link><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 3C9 3 4 9 4 16c0 1.7.4 3.3 1 5 1-6 5-10 11-12-5 3-8 7-9 12h1c7 0 12-6 12-18Z"/></svg>SCANDOLO</a>
+  <ul>
+    <li><a href="#inicio" data-link>Início</a></li>
+    <li><a href="#resort" data-link>Resort</a></li>
+    <li><a href="#acomodacoes" data-link>Acomodações</a></li>
+    <li><a href="#experiencias" data-link>Experiências</a></li>
+    <li><a href="#restaurante" data-link>Restaurante</a></li>
+    <li><a href="#galeria" data-link>Galeria</a></li>
+    <li><a href="#duvidas" data-link>Dúvidas</a></li>
+    <li><a href="#contato" data-link>Contato</a></li>
+    <span class="marcador" aria-hidden="true"></span>
+  </ul>
+  <a class="btn-pilula" href="#contato" data-link>Reservar estadia <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i></button>
+</nav>
+<div class="gaveta" aria-hidden="true">
+  <div>
+    <a href="#resort" data-link>Resort</a><a href="#acomodacoes" data-link>Acomodações</a><a href="#experiencias" data-link>Experiências</a>
+    <a href="#restaurante" data-link>Restaurante</a><a href="#galeria" data-link>Galeria</a><a href="#contato" data-link>Reservar</a>
+  </div>
+  <small>Cambará · Norte do Paraná</small>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Destaques do Scandolo">
+    <div class="slides">
+      <div class="slide on" data-olho="Uma estadia em harmonia com a natureza" data-titulo="Desacelere, respire fundo e deixe o campo ditar o ritmo."><img src="img/campo-lagos.webp" alt="Lagos e lavouras do Scandolo vistos do alto"></div>
+      <div class="slide" data-olho="Fim de tarde no norte do Paraná" data-titulo="O pôr do sol mais bonito é o que você assiste sem pressa."><img src="img/b-por-do-sol-lavoura.webp" alt="Pôr do sol sobre as lavouras"></div>
+      <div class="slide" data-olho="Noites ao redor do fogo" data-titulo="Aconchego para dias lentos e noites estreladas."><img src="img/b-cabana-fogueira.webp" alt="Cabana iluminada com fogueira ao anoitecer"></div>
+      <div class="slide" data-olho="Day Use" data-titulo="Um dia inteiro de piscina, sol e boa mesa."><img src="img/day-use-entardecer.webp" alt="Piscina ao entardecer"></div>
+    </div>
+    <div class="indice" aria-hidden="true"><span class="i-atual">01</span><span class="trilho"><i></i></span><span>04</span></div>
+    <div class="hero-conteudo">
+      <div>
+        <span class="olho" id="hero-olho">Uma estadia em harmonia com a natureza</span>
+        <h1 id="hero-titulo">Desacelere, respire fundo e deixe o campo ditar o ritmo.</h1>
+        <div class="acoes">
+          <button class="btn-branco" type="button" id="abrir-video" data-cursor="Play"><span class="play"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>Conheça o resort</button>
+          <a class="btn-vidro" href="#acomodacoes" data-link>Ver acomodações</a>
+        </div>
+      </div>
+      <div class="cartoes">
+        <a class="cartao" href="#resort" data-link><strong>100%<small>calma</small></strong><p>no campo, entre lagos e lavouras</p><svg class="ico seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <a class="cartao foto" href="#acomodacoes" data-link data-cursor="Ver"><img src="img/chale-casal.webp" alt=""><span class="txt"><b>Conforto pensado</b><p>Feito para dias lentos…</p></span><svg class="ico seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
+    </div>
+    <div class="rolar" aria-hidden="true">Role<i></i></div>
+  </section>
+
+  <!-- REFÚGIO -->
+  <section class="wrap refugio" id="resort">
+    <div>
+      <div class="carrossel">
+        <div class="trilho-mini" data-cursor="Arraste"><div class="faixa" id="faixa-mini"></div></div>
+        <div class="carrossel-ctrl">
+          <div class="contador"><b id="mini-n">01</b><span>/ 08</span><i><b id="mini-barra"></b></i></div>
+          <div class="setas"><button type="button" id="mini-ant" aria-label="Fotos anteriores"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button type="button" id="mini-prox" aria-label="Próximas fotos"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+        </div>
+      </div>
+      <div class="refugio-txt">
+        <h2 data-linhas>Um refúgio sereno entre lagos e lavouras.</h2>
+        <p data-sobe>No Scandolo, a terra roxa, os lagos e o verde ao redor fazem parte de cada momento sem pressa: um mergulho, um almoço longo, uma noite tranquila.</p>
+      </div>
+      <div class="onda" aria-hidden="true">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path id="caminho-onda" fill="none" d="M-200,110 C-100,20 0,20 100,110 S300,200 400,110 S600,20 700,110 S900,200 1000,110 S1200,20 1300,110 S1500,200 1600,110 S1800,20 1900,110"/>
+          <text><textPath href="#caminho-onda" id="texto-onda" startOffset="0">Scandolo Eco Resort • Natureza, calma e bem-estar • Scandolo Eco Resort • Natureza, calma e bem-estar • Scandolo Eco Resort • Natureza, calma e bem-estar • Scandolo Eco Resort • Natureza, calma e bem-estar •</textPath></text>
+        </svg>
+      </div>
+    </div>
+    <aside class="lado">
+      <div class="foto-grande" data-revela><span class="selo">Refúgio no norte do Paraná</span><img src="img/day-use-aerea.webp" alt="Vista aérea da piscina e da área de lazer" data-paralaxe=".08"></div>
+      <div class="numeros">
+        <div><b data-conta="3">0</b><span>Acomodações</span></div>
+        <div><b data-conta="2">0</b><span>Lagos</span></div>
+        <div><b data-conta="1">0</b><span>Restaurante</span></div>
+      </div>
+      <div class="botoes-lado">
+        <a class="btn-borda" href="#contato" data-link>☀ Day Use</a>
+        <a class="btn-borda" href="#acomodacoes" data-link>Ver acomodações</a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ACOMODAÇÕES -->
+  <section class="wrap secao" id="acomodacoes" style="padding-top:clamp(32px,4vw,60px)">
+    <div class="cab-secao">
+      <div><span class="etiqueta">Acomodações</span><h2 data-linhas>Feitas para a paisagem.</h2></div>
+      <p data-sobe>Três formas de se aproximar do campo, com madeira, luz natural e muito sossego. E um Day Use para quem vem passar o dia.</p>
+    </div>
+    <div class="paineis" id="paineis">
+      <article class="painel ativo" tabindex="0" data-cursor="Abrir"><img src="img/chale-casal.webp" alt="Interior do Chalé do Bosque"><span class="num">01</span><span class="vert">Chalé do Bosque</span>
+        <div class="info"><div><h3>Chalé do Bosque</h3><p>Um refúgio para dois, com madeira, luz natural e clima de cabana.</p><div class="dados"><div><b>2</b><span>hóspedes</span></div><div><b>R$ 590</b><span>a partir de, por noite</span></div></div></div><a class="vidro" href="#contato" data-link>Reservar <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+      <article class="painel" tabindex="0" data-cursor="Abrir"><img src="img/suite-quarto.webp" alt="Quarto da Suíte Jardim"><span class="num">02</span><span class="vert">Suíte Jardim</span>
+        <div class="info"><div><h3>Suíte Jardim</h3><p>Uma estadia leve e acolhedora, inspirada nos tons do jardim.</p><div class="dados"><div><b>2</b><span>hóspedes</span></div><div><b>R$ 460</b><span>a partir de, por noite</span></div></div></div><a class="vidro" href="#contato" data-link>Reservar <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+      <article class="painel" tabindex="0" data-cursor="Abrir"><img src="img/casa-jardim.webp" alt="Casa do Campo vista do jardim"><span class="num">03</span><span class="vert">Casa do Campo</span>
+        <div class="info"><div><h3>Casa do Campo</h3><p>Espaço para reunir a família e estender a conversa até o anoitecer.</p><div class="dados"><div><b>4</b><span>hóspedes</span></div><div><b>R$ 890</b><span>a partir de, por noite</span></div></div></div><a class="vidro" href="#contato" data-link>Reservar <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+      <article class="painel" tabindex="0" data-cursor="Abrir"><img src="img/day-use-piscina.webp" alt="Piscina da área de Day Use"><span class="num">04</span><span class="vert">Day Use</span>
+        <div class="info"><div><h3>Day Use</h3><p>Piscina, gramado e sombra para passar o dia, com o restaurante a poucos passos.</p><div class="dados"><div><b>R$ 95</b><span>por visitante</span></div></div></div><a class="vidro" href="#contato" data-link>Escolher data <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+    </div>
+  </section>
+
+  <!-- EXPERIÊNCIAS -->
+  <section class="exp" id="experiencias">
+    <div class="exp-pin">
+      <div class="exp-cab">
+        <div><span class="etiqueta">Experiências</span><h2 data-linhas>O que fazer<br>por aqui.</h2></div>
+        <p data-sobe>Água fresca, peixe no lago, mesa farta e a rede no fim da tarde. Role para conhecer.</p>
+      </div>
+      <div class="exp-trilho" id="exp-trilho">
+        <article class="exp-card"><img src="img/day-use-piscina.webp" alt="Piscina do Scandolo"><span class="n">01</span><div class="txt"><h3>Piscina e Day Use</h3><p>Um dia inteiro ao ar livre, com a família ou os amigos.</p></div></article>
+        <article class="exp-card"><img src="img/experiencia-lago.webp" alt="Deque à beira do lago"><span class="n">02</span><div class="txt"><h3>Pesca nos lagos</h3><p>Deque de madeira, água parada e tempo de sobra.</p></div></article>
+        <article class="exp-card"><img src="img/restaurante-jardim.webp" alt="Restaurante com vista para o jardim"><span class="n">03</span><div class="txt"><h3>Restaurante</h3><p>Cozinha do interior com ingredientes da estação.</p></div></article>
+        <article class="exp-card"><img src="img/b-cafe-croissant.webp" alt="Café e croissant sobre a mesa de madeira"><span class="n">04</span><div class="txt"><h3>Café e drinks</h3><p>Do café coado da manhã ao drink do fim de tarde.</p></div></article>
+        <article class="exp-card"><img src="img/b-campo-dourado-aereo.webp" alt="Campo dourado ao amanhecer"><span class="n">05</span><div class="txt"><h3>Natureza</h3><p>Lavoura, mata e céu aberto até onde a vista alcança.</p></div></article>
+        <article class="exp-card"><img src="img/b-rede-mata.webp" alt="Descanso na rede"><span class="n">06</span><div class="txt"><h3>Descanso</h3><p>Rede, sombra e nenhum compromisso.</p></div></article>
+      </div>
+      <div class="exp-barra" aria-hidden="true"><i id="exp-barra"></i></div>
+    </div>
+  </section>
+
+  <!-- RESTAURANTE -->
+  <section class="wrap secao rest" id="restaurante">
+    <div class="rest-fotos" data-revela>
+      <img src="img/b-cafe-mesa.webp" alt="Café sobre a mesa de madeira, com luz da manhã">
+      <img src="img/restaurante-jardim.webp" alt="Restaurante aberto para o jardim">
+      <img src="img/ig-jantar-jardim.webp" alt="Jantar sob as luzes do jardim">
+      <span class="legenda" id="rest-legenda">Manhã</span>
+    </div>
+    <div class="rest-txt">
+      <span class="etiqueta">Restaurante</span>
+      <h2 data-linhas>À mesa,<br>sem pressa.</h2>
+      <p data-sobe>Uma cozinha que olha para o interior do Paraná, com ingredientes da estação e sabores de casa.</p>
+      <div data-sobe>
+        <div class="abas" role="tablist" aria-label="Cardápio" id="abas"><span class="marcador" aria-hidden="true"></span></div>
+        <div id="pratos" role="tabpanel"></div>
+      </div>
+      <div class="rest-passos">
+        <div class="passo" data-foto="0" data-legenda="Manhã"><b>07h</b><div><h3>Manhã</h3><p>Café coado, pão quente e a névoa ainda sobre o lago.</p></div></div>
+        <div class="passo" data-foto="1" data-legenda="Almoço"><b>12h</b><div><h3>Almoço</h3><p>Pratos do interior servidos com o jardim à vista.</p></div></div>
+        <div class="passo" data-foto="2" data-legenda="Noite"><b>19h</b><div><h3>Noite</h3><p>Luzes acesas no jardim, vinho e conversa sem hora para acabar.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  <section class="secao" id="galeria" style="padding-top:0">
+    <div class="wrap cab-secao">
+      <div><span class="etiqueta">Galeria</span><h2 data-linhas>Momentos no Scandolo.</h2></div>
+      <p data-sobe>Fotos de quem já passou por aqui. Toque em uma foto para ampliar.</p>
+    </div>
+    <div class="galeria" id="galeria-filas" data-cursor="Ver"></div>
+  </section>
+
+  <!-- DÚVIDAS -->
+  <section class="wrap secao duvidas" id="duvidas" style="padding-top:0">
+    <div><span class="etiqueta">Dúvidas</span><h2 data-linhas>Perguntas<br>frequentes.</h2></div>
+    <div id="perguntas"></div>
+  </section>
+
+  <!-- RESERVA -->
+  <section class="reserva" id="contato">
+    <img src="img/b-janela-campo.webp" alt="" data-paralaxe=".12">
+    <div class="wrap">
+      <div>
+        <span class="etiqueta" style="color:rgba(255,255,255,.75)">Reservas</span>
+        <h2 data-linhas>Sua pausa<br>começa aqui.</h2>
+        <p class="sub" data-sobe>Escolha a acomodação e as datas. A disponibilidade é confirmada na finalização, onde você paga com Pix ou cartão.</p>
+        <div class="contatos" data-sobe>
+          <a class="btn-vidro" href="#contato">WhatsApp</a>
+          <a class="btn-vidro" href="https://www.google.com/maps/search/?api=1&amp;query=Cambar%C3%A1%20PR" target="_blank" rel="noopener">Como chegar ↗</a>
+        </div>
+      </div>
+      <form class="form" id="form-reserva" data-sobe aria-label="Reservar">
+        <h3>Reservar estadia</h3>
+        <label for="f-ac">Acomodação<select id="f-ac"><option value="590" data-h="2">Chalé do Bosque</option><option value="460" data-h="2">Suíte Jardim</option><option value="890" data-h="4">Casa do Campo</option><option value="95" data-h="8" data-day="1">Day Use</option></select></label>
+        <div class="duas">
+          <label for="f-ent">Entrada<input type="date" id="f-ent" required></label>
+          <label for="f-sai">Saída<input type="date" id="f-sai" required></label>
+        </div>
+        <label for="f-hosp">Hóspedes<input type="number" id="f-hosp" min="1" max="2" value="2"></label>
+        <div class="total"><span id="f-noites">2 noites</span><strong id="f-total">R$ 1.180</strong></div>
+        <button class="btn-preto" type="submit">Continuar para pagamento <svg class="seta-ne" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <small>Na prévia o botão não envia. No site, leva à finalização do WooCommerce.</small>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="cols">
+      <div><p class="chamada">Um refúgio rural no norte do Paraná.</p></div>
+      <div><h4>Explore</h4><a href="#acomodacoes" data-link>Acomodações</a><a href="#experiencias" data-link>Experiências</a><a href="#restaurante" data-link>Restaurante</a><a href="#galeria" data-link>Galeria</a></div>
+      <div><h4>Visite</h4><p class="muted">Cambará · Paraná</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Cambar%C3%A1%20PR" target="_blank" rel="noopener">Como chegar ↗</a></div>
+      <div><h4>Contato</h4><a href="#contato" data-link>WhatsApp</a><a href="#contato" data-link>Instagram</a><a href="#contato" data-link>E-mail</a></div>
+    </div>
+    <div class="palavra" aria-hidden="true" id="palavra"></div>
+    <div class="legal"><span>© Scandolo Eco Resort · Razão social e CNPJ no painel</span><span>Algumas fotos são ilustrativas (Unsplash)</span></div>
+  </div>
+</footer>
+
+<a class="whats" href="#contato" aria-label="Falar com o Scandolo pelo WhatsApp" data-link><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="fechar" type="button" aria-label="Fechar">✕</button>
+  <button class="lb-ant" type="button" aria-label="Foto anterior">‹</button>
+  <button class="lb-prox" type="button" aria-label="Próxima foto">›</button>
+</div>
+<div class="lightbox video-modal" id="video-modal" role="dialog" aria-modal="true" aria-label="Vídeo do resort">
+  <video playsinline muted controls preload="none"></video>
+  <button class="fechar" type="button" aria-label="Fechar vídeo">✕</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const temGsap = !!(window.gsap && window.ScrollTrigger);
+const mouse = matchMedia('(pointer:fine)').matches;
+const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR');
+if (temGsap) { document.documentElement.classList.add('anim'); gsap.registerPlugin(ScrollTrigger); }
+
+/* ---------- Rolagem suave (Lenis) ---------- */
+let lenis = null;
+if (window.Lenis && temGsap) {
+  lenis = new Lenis({ lerp: .085, wheelMultiplier: 1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const irPara = (alvo) => { const el = typeof alvo === 'string' ? $(alvo) : alvo; if (!el) return; if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 }); else el.scrollIntoView({ behavior: 'smooth' }); };
+$$('[data-link]').forEach((a) => a.addEventListener('click', (e) => { const h = a.getAttribute('href'); if (h && h.startsWith('#')) { e.preventDefault(); fecharMenu(); irPara(h === '#inicio' ? document.body : h); } }));
+
+/* ---------- Divide títulos em linhas (palavras com máscara) ---------- */
+function dividir(el) {
+  const html = el.innerHTML.split(/<br\s*\/?>/i);
+  el.innerHTML = html.map((linha) => linha.trim().split(/\s+/).map((w) => `<span class="linha-m" style="display:inline-block"><span>${w}</span></span>`).join(' ')).join('<br>');
+  return $$('.linha-m > span', el);
+}
+
+/* ---------- Abertura ---------- */
+const loader = $('.loader');
+function abertura() {
+  if (!temGsap) { loader.remove(); iniciarHero(); return; }
+  const num = $('.num', loader), contador = { v: 0 };
+  const tl = gsap.timeline({ onComplete: () => { loader.remove(); } });
+  tl.fromTo('.loader .marca span', { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out' })
+    .to(contador, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { num.textContent = String(Math.round(contador.v)).padStart(3, '0'); } }, 0)
+    .to('.loader .linha', { width: '100%', duration: 1.6, ease: 'power2.inOut' }, 0)
+    .to('.loader .marca span', { yPercent: -110, duration: .7, ease: 'expo.in' }, 1.7)
+    .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 2.1)
+    .from('.hero', { scale: .92, borderRadius: 60, duration: 1.4, ease: 'expo.out' }, 2.25)
+    .from('.slide.on img', { scale: 1.4, duration: 2.2, ease: 'expo.out' }, 2.25)
+    .from('.nav', { y: -40, opacity: 0, duration: 1, ease: 'expo.out' }, 2.6)
+    .add(() => iniciarHero(true), 2.5)
+    .from('.cartao', { x: 60, opacity: 0, stagger: .12, duration: 1.1, ease: 'expo.out' }, 2.8)
+    .from('.hero .acoes > *, .indice, .hero .rolar', { y: 20, opacity: 0, stagger: .08, duration: .9, ease: 'expo.out' }, 3);
+}
+
+/* ---------- Hero: slides com cortina, zoom lento e troca de título ---------- */
+const slides = $$('.slide');
+let atual = 0, heroTimer = null;
+const olhoEl = $('#hero-olho'), tituloEl = $('#hero-titulo');
+function animarTitulo(texto, entrada = true) {
+  tituloEl.textContent = texto;
+  const ws = dividir(tituloEl);
+  if (temGsap) gsap.fromTo(ws, { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, stagger: .045, duration: 1.2, ease: 'expo.out' });
+}
+function irSlide(n) {
+  if (n === atual) return;
+  const de = slides[atual], para = slides[n];
+  atual = n;
+  $('.indice .i-atual').textContent = String(n + 1).padStart(2, '0');
+  if (temGsap) {
+    gsap.set(para, { zIndex: 2 }); gsap.set(de, { zIndex: 1 });
+    gsap.fromTo(para, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.5, ease: 'expo.inOut', onComplete: () => { de.classList.remove('on'); gsap.set(de, { clipPath: 'inset(0 0 0 100%)', zIndex: 0 }); } });
+    gsap.fromTo($('img', para), { scale: 1.35, xPercent: 8 }, { scale: 1.08, xPercent: 0, duration: 2.4, ease: 'expo.out' });
+    gsap.to($('img', de), { xPercent: -12, duration: 1.5, ease: 'expo.inOut', onComplete: () => gsap.set($('img', de), { xPercent: 0 }) });
+    const ws = $$('.linha-m > span', tituloEl);
+    gsap.to(ws, { yPercent: -115, stagger: .025, duration: .6, ease: 'expo.in', onComplete: () => animarTitulo(para.dataset.titulo) });
+    gsap.fromTo(olhoEl, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: .4, onComplete: () => { olhoEl.textContent = para.dataset.olho; gsap.to(olhoEl, { opacity: .9, y: 0, duration: .6 }); } });
+  } else { de.classList.remove('on'); para.classList.add('on'); tituloEl.textContent = para.dataset.titulo; olhoEl.textContent = para.dataset.olho; }
+  para.classList.add('on');
+  progressoHero();
+}
+let heroTween = null;
+function progressoHero() {
+  const barra = $('.indice .trilho i');
+  if (heroTween) heroTween.kill();
+  if (temGsap) heroTween = gsap.fromTo(barra, { height: '0%' }, { height: '100%', duration: 6.5, ease: 'none', onComplete: () => irSlide((atual + 1) % slides.length) });
+  else { clearTimeout(heroTimer); heroTimer = setTimeout(() => irSlide((atual + 1) % slides.length), 6500); }
+}
+function iniciarHero(jaAnimado) {
+  animarTitulo(slides[0].dataset.titulo);
+  progressoHero();
+  if (temGsap && mouse) {
+    const hero = $('.hero');
+    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; gsap.to('.slide.on img', { x: x * -24, y: y * -16, duration: 1.2, ease: 'power3.out', overwrite: 'auto' }); gsap.to('.cartoes', { x: x * 14, y: y * 10, duration: 1.2, ease: 'power3.out' }); });
+  }
+}
+$('.indice').addEventListener('click', () => irSlide((atual + 1) % slides.length));
+
+/* ---------- Carrossel de miniaturas ---------- */
+const minis = [
+  ['casa-quarto', 'Quarto da Casa do Campo'], ['chale-detalhe', 'Detalhe do Chalé do Bosque'], ['b-quarto-janela', 'Quarto com janela para a mata'], ['day-use-piscina', 'Piscina do Day Use'],
+  ['restaurante-jardim', 'Restaurante e jardim'], ['ig-fondue-piscina', 'Fondue à beira da piscina'], ['b-rede-mata', 'Descanso na rede'], ['ig-tarde-piscina', 'Tarde de piscina'],
+];
+const faixaMini = $('#faixa-mini');
+faixaMini.innerHTML = minis.map(([f, a], i) => `<button class="mini${i === 0 ? ' atual' : ''}" type="button" data-i="${i}" aria-label="Ampliar: ${a}"><img src="img/${f}.webp" alt="${a}" loading="lazy" draggable="false"></button>`).join('');
+let miniPos = 0;
+const porTela = () => innerWidth <= 640 ? 2 : 4;
+function moverMini(n) {
+  const max = minis.length - porTela();
+  miniPos = Math.max(0, Math.min(max, n));
+  const item = faixaMini.children[0]; const passo = item.getBoundingClientRect().width + 14;
+  faixaMini.style.transform = `translateX(${-miniPos * passo}px)`;
+  $$('.mini', faixaMini).forEach((m, i) => m.classList.toggle('atual', i === miniPos));
+  $('#mini-n').textContent = String(miniPos + 1).padStart(2, '0');
+  $('#mini-barra').style.transform = `scaleX(${(miniPos + porTela()) / minis.length})`;
+}
+$('#mini-ant').onclick = () => moverMini(miniPos - 1);
+$('#mini-prox').onclick = () => moverMini(miniPos + 1 > minis.length - porTela() ? 0 : miniPos + 1);
+setInterval(() => { if (!document.hidden) moverMini(miniPos + 1 > minis.length - porTela() ? 0 : miniPos + 1); }, 4200);
+let mx0 = null;
+faixaMini.addEventListener('pointerdown', (e) => { mx0 = e.clientX; });
+addEventListener('pointerup', (e) => { if (mx0 === null) return; const d = e.clientX - mx0; mx0 = null; if (Math.abs(d) > 40) moverMini(miniPos + (d < 0 ? 1 : -1)); });
+faixaMini.addEventListener('click', (e) => { const b = e.target.closest('.mini'); if (b) abrirFoto(minis.map(([f, a]) => ({ src: `img/${f}.webp`, a })), +b.dataset.i); });
+addEventListener('resize', () => moverMini(miniPos));
+moverMini(0);
+
+/* ---------- Texto em onda ---------- */
+const tp = $('#texto-onda');
+let ondaX = 0, velRolagem = 0;
+(function onda() {
+  const total = tp.getComputedTextLength ? tp.getComputedTextLength() : 4000;
+  ondaX -= .55 + Math.min(6, Math.abs(velRolagem) * .04);
+  if (-ondaX > total / 4) ondaX += total / 4;
+  tp.setAttribute('startOffset', ondaX);
+  requestAnimationFrame(onda);
+})();
+
+/* ---------- Acomodações: painéis ---------- */
+const paineis = $$('.painel');
+paineis.forEach((p) => {
+  const ativar = () => { paineis.forEach((x) => x.classList.toggle('ativo', x === p)); };
+  p.addEventListener(mouse ? 'mouseenter' : 'click', ativar);
+  p.addEventListener('focus', ativar);
+  p.addEventListener('keydown', (e) => { if (e.key === 'Enter') ativar(); });
+});
+
+/* ---------- Cardápio ---------- */
+const cardapio = {
+  Entradas: [['Bolinho de mandioca', 'Com geleia de pimenta.', 29], ['Salada da estação', 'Folhas, legumes tostados e vinagrete de ervas.', 32]],
+  Principais: [['Costela de panela', 'Com purê de mandioca e couve salteada.', 72], ['Tilápia grelhada', 'Com legumes da estação e molho de limão.', 66], ['Risoto de cogumelos', 'Arroz arbóreo, cogumelos e queijo curado.', 62]],
+  Sobremesas: [['Pudim de leite', 'Com calda de caramelo.', 21], ['Doce de abóbora', 'Com coco e creme fresco.', 24]],
+  Bebidas: [['Suco da estação', 'Fruta da época batida na hora.', 14], ['Café coado', 'Servido à mesa.', 10]],
+};
+const abas = $('#abas'), marcadorAba = $('.marcador', abas);
+function mostrarAba(cat) {
+  $$('button', abas).forEach((b) => { const on = b.textContent === cat; b.setAttribute('aria-selected', on); if (on) { marcadorAba.style.left = b.offsetLeft + 'px'; marcadorAba.style.width = b.offsetWidth + 'px'; } });
+  const box = $('#pratos');
+  box.innerHTML = cardapio[cat].map(([n, d, p]) => `<div class="prato"><strong>${n}</strong><span>${brl(p)},00</span><p>${d}</p></div>`).join('');
+  if (temGsap) gsap.from($$('.prato', box), { y: 18, opacity: 0, stagger: .06, duration: .7, ease: 'expo.out' });
+}
+Object.keys(cardapio).forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = c; b.onclick = () => mostrarAba(c); abas.append(b); });
+mostrarAba('Entradas');
+addEventListener('resize', () => mostrarAba($('[aria-selected="true"]', abas).textContent));
+
+/* ---------- Galeria infinita (duas filas em sentidos opostos) ---------- */
+const fotosGaleria = [
+  ['ig-fondue-piscina', 'Noite de fondue'], ['campo-lagos', 'Os lagos vistos do alto'], ['ig-jantar-jardim', 'Jantar no jardim'], ['day-use-aerea', 'Área de lazer'],
+  ['ig-cardapio-rede', 'Cardápio na varanda'], ['b-cafe-mesa', 'Café da manhã'], ['ig-tarde-piscina', 'Tarde de piscina'], ['experiencia-lago', 'Deque no lago'],
+  ['ig-surpresa-quarto', 'Surpresa no quarto'], ['b-por-do-sol-lavoura', 'Pôr do sol nas lavouras'], ['ig-dayuse-boia', 'Day Use de boia'], ['casa-quarto', 'Casa do Campo'],
+];
+const filasBox = $('#galeria-filas');
+const lista = fotosGaleria.map(([f, a]) => ({ src: `img/${f}.webp`, a }));
+const montaFila = (itens) => itens.map(({ src, a }) => `<button type="button" data-legenda="${a}" data-src="${src}"><img src="${src}" alt="${a}" loading="lazy" draggable="false"></button>`).join('');
+const metade = Math.ceil(lista.length / 2);
+filasBox.innerHTML = `<div class="fila" data-dir="-1">${montaFila(lista.slice(0, metade)).repeat(3)}</div><div class="fila" data-dir="1">${montaFila(lista.slice(metade)).repeat(3)}</div>`;
+const filas = $$('.fila', filasBox).map((el) => ({ el, x: 0, dir: +el.dataset.dir, pausa: false }));
+filas.forEach((f) => { f.el.addEventListener('mouseenter', () => (f.pausa = true)); f.el.addEventListener('mouseleave', () => (f.pausa = false)); });
+(function andarFilas() {
+  filas.forEach((f) => {
+    const terco = f.el.scrollWidth / 3; if (!terco) return;
+    const v = (f.pausa ? .15 : .6) + Math.min(8, Math.abs(velRolagem) * .05);
+    f.x += v * f.dir;
+    if (f.x <= -terco) f.x += terco; if (f.x >= 0) f.x -= terco;
+    f.el.style.transform = `translate3d(${f.x}px,0,0)`;
+  });
+  requestAnimationFrame(andarFilas);
+})();
+filasBox.addEventListener('click', (e) => { const b = e.target.closest('button[data-src]'); if (!b) return; abrirFoto(lista, lista.findIndex((x) => x.src === b.dataset.src)); });
+
+/* ---------- Visualizador de fotos ---------- */
+const lb = $('#lightbox'); let lbLista = [], lbI = 0;
+function mostrarLb() { const it = lbLista[lbI]; const img = $('img', lb); img.style.opacity = 0; img.src = it.src; img.alt = it.a; $('figcaption', lb).textContent = `${it.a} · ${lbI + 1} / ${lbLista.length}`; img.onload = () => { img.style.transition = 'opacity .5s, transform .7s'; img.style.opacity = 1; }; }
+function abrirFoto(l, i) { lbLista = l; lbI = Math.max(0, i); mostrarLb(); lb.classList.add('on'); if (lenis) lenis.stop(); $('.fechar', lb).focus(); }
+function fecharFoto() { lb.classList.remove('on'); if (lenis) lenis.start(); }
+$('.fechar', lb).onclick = fecharFoto;
+$('.lb-ant', lb).onclick = () => { lbI = (lbI - 1 + lbLista.length) % lbLista.length; mostrarLb(); };
+$('.lb-prox', lb).onclick = () => { lbI = (lbI + 1) % lbLista.length; mostrarLb(); };
+lb.addEventListener('click', (e) => { if (e.target === lb) fecharFoto(); });
+
+/* ---------- Vídeo "Conheça o resort": cenas em sequência ---------- */
+const vm = $('#video-modal'), vv = $('video', vm);
+const cenas = ['1-aerea', '2-piscina', '3-palmeiras', '4-trilha', '5-drink', '6-massagem'].map((c) => `video/hero-desktop-${c}.mp4`);
+let cena = 0;
+vv.addEventListener('ended', () => { cena = (cena + 1) % cenas.length; vv.src = cenas[cena]; vv.play().catch(() => {}); });
+$('#abrir-video').onclick = () => { cena = 0; vv.src = cenas[0]; vm.classList.add('on'); vv.play().catch(() => {}); if (lenis) lenis.stop(); if (heroTween) heroTween.pause(); };
+const fecharVideo = () => { vm.classList.remove('on'); vv.pause(); if (lenis) lenis.start(); if (heroTween) heroTween.resume(); };
+$('.fechar', vm).onclick = fecharVideo;
+vm.addEventListener('click', (e) => { if (e.target === vm) fecharVideo(); });
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { fecharFoto(); fecharVideo(); fecharMenu(); }
+  if (lb.classList.contains('on') && e.key === 'ArrowRight') $('.lb-prox', lb).click();
+  if (lb.classList.contains('on') && e.key === 'ArrowLeft') $('.lb-ant', lb).click();
+});
+
+/* ---------- Dúvidas ---------- */
+const faq = [
+  ['Como a reserva é confirmada?', 'Pelo pagamento no site, com Pix ou cartão. Assim que o pagamento é aprovado, as datas ficam garantidas e você recebe a confirmação por e-mail.'],
+  ['Quanto tempo tenho para pagar?', 'Uma reserva não paga é cancelada automaticamente depois do prazo de pagamento, e as datas voltam a ficar livres. Se isso acontecer, é só reservar de novo.'],
+  ['Quais são os horários de check-in e check-out?', 'Os horários aparecem aqui assim que forem preenchidos no painel do site.'],
+  ['Posso cancelar ou mudar as datas?', 'Sim, conforme a política de cancelamento. Fale com a equipe pelo WhatsApp antes de reservar.'],
+  ['Como funciona o Day Use?', 'O ingresso é por visitante e vale para a data escolhida. Valor atual: R$ 95 por visitante.'],
+  ['Tenho outra dúvida. Com quem falo?', 'Com a equipe, pelo botão de WhatsApp no canto da tela.'],
+];
+$('#perguntas').innerHTML = faq.map(([q, a], i) => `<div class="pergunta" data-sobe><button type="button" aria-expanded="false" aria-controls="r${i}">${q}<i aria-hidden="true"></i></button><div class="resp" id="r${i}" role="region"><p>${a}</p></div></div>`).join('');
+$$('.pergunta').forEach((p) => {
+  const b = $('button', p), r = $('.resp', p);
+  b.onclick = () => {
+    const abrir = !p.classList.contains('on');
+    $$('.pergunta.on').forEach((o) => { if (o !== p) { o.classList.remove('on'); $('button', o).setAttribute('aria-expanded', 'false'); const rr = $('.resp', o); if (temGsap) gsap.to(rr, { height: 0, duration: .6, ease: 'expo.inOut' }); else rr.style.height = '0'; } });
+    p.classList.toggle('on', abrir); b.setAttribute('aria-expanded', abrir);
+    if (temGsap) gsap.to(r, { height: abrir ? 'auto' : 0, duration: .7, ease: 'expo.inOut', onComplete: () => ScrollTrigger.refresh() }); else r.style.height = abrir ? 'auto' : '0';
+  };
+});
+
+/* ---------- Formulário de reserva ---------- */
+const fAc = $('#f-ac'), fEnt = $('#f-ent'), fSai = $('#f-sai'), fH = $('#f-hosp');
+const iso = (d) => d.toISOString().slice(0, 10);
+const d0 = new Date(); d0.setDate(d0.getDate() + 14); fEnt.value = iso(d0); d0.setDate(d0.getDate() + 2); fSai.value = iso(d0);
+function calcular() {
+  const op = fAc.selectedOptions[0], diaria = +op.value, day = !!op.dataset.day;
+  fH.max = op.dataset.h; if (+fH.value > +fH.max) fH.value = fH.max;
+  fSai.closest('label').style.display = day ? 'none' : '';
+  const n = Math.round((Date.parse(fSai.value) - Date.parse(fEnt.value)) / 864e5);
+  const pessoas = Math.max(1, +fH.value || 1);
+  const alvo = day ? diaria * pessoas : (n > 0 ? diaria * n : 0);
+  $('#f-noites').textContent = day ? `${pessoas} ${pessoas === 1 ? 'visitante' : 'visitantes'}` : n > 0 ? `${n} ${n === 1 ? 'noite' : 'noites'}` : 'Saída depois da entrada';
+  const el = $('#f-total');
+  if (temGsap) { const o = { v: +el.dataset.v || 0 }; gsap.to(o, { v: alvo, duration: .8, ease: 'expo.out', onUpdate: () => { el.textContent = brl(Math.round(o.v)); } }); } else el.textContent = brl(alvo);
+  el.dataset.v = alvo;
+}
+$('#form-reserva').addEventListener('input', calcular); calcular();
+$('#form-reserva').addEventListener('submit', (e) => e.preventDefault());
+
+/* ---------- Palavra gigante do rodapé ---------- */
+$('#palavra').innerHTML = 'SCANDOLO'.split('').map((l) => `<span>${l}</span>`).join('');
+
+/* ---------- Menu do celular ---------- */
+const menuBtn = $('.menu-btn');
+function fecharMenu() { document.body.classList.remove('menu-aberto'); menuBtn.setAttribute('aria-expanded', 'false'); $('.gaveta').setAttribute('aria-hidden', 'true'); if (lenis) lenis.start(); }
+menuBtn.onclick = () => { const abrir = !document.body.classList.contains('menu-aberto'); document.body.classList.toggle('menu-aberto', abrir); menuBtn.setAttribute('aria-expanded', abrir); $('.gaveta').setAttribute('aria-hidden', !abrir); if (lenis) abrir ? lenis.stop() : lenis.start(); };
+
+/* ---------- Navegação: compacta, esconde ao descer, marca a seção ---------- */
+const nav = $('.nav'), marcadorNav = $('.nav .marcador');
+let ultimoY = 0;
+function aoRolar() {
+  const y = scrollY;
+  velRolagem = y - ultimoY;
+  const heroAlt = $('.hero').offsetHeight;
+  nav.classList.toggle('compacta', y > heroAlt - 120);
+  nav.classList.toggle('oculta', y > heroAlt && velRolagem > 4 && !document.body.classList.contains('menu-aberto'));
+  if (velRolagem < -4) nav.classList.remove('oculta');
+  ultimoY = y;
+  const prog = y / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  $('.progresso').style.transform = `scaleX(${prog})`;
+  let ativo = null;
+  $$('.nav ul a').forEach((a) => { const s = $(a.getAttribute('href')); if (s && s.getBoundingClientRect().top < innerHeight * .45) ativo = a; });
+  $$('.nav ul a').forEach((a) => a.classList.toggle('ativo', a === ativo));
+  if (ativo) { marcadorNav.style.opacity = 1; marcadorNav.style.left = ativo.parentElement.offsetLeft + 'px'; marcadorNav.style.width = ativo.offsetWidth + 'px'; }
+}
+addEventListener('scroll', aoRolar, { passive: true });
+setInterval(() => { velRolagem *= .8; }, 100);
+
+/* ---------- Cursor e botões magnéticos ---------- */
+if (mouse) {
+  const cur = $('.cursor'), anel = $('.anel', cur), ponto = $('.ponto', cur);
+  let tx = innerWidth / 2, ty = innerHeight / 2, ax = tx, ay = ty;
+  addEventListener('pointermove', (e) => {
+    tx = e.clientX; ty = e.clientY;
+    const t = e.target instanceof Element ? e.target : null;
+    const rot = t && t.closest('[data-cursor]');
+    cur.classList.toggle('rotulo', !!rot); anel.textContent = rot ? rot.dataset.cursor : '';
+    cur.classList.toggle('sobre', !rot && !!(t && t.closest('a,button,select,input,label')));
+    cur.classList.toggle('claro', !!(t && t.closest('.hero,.exp,.reserva,.lightbox')) && !rot);
+  });
+  (function seguir() { ax += (tx - ax) * .16; ay += (ty - ay) * .16; ponto.style.transform = `translate3d(${tx}px,${ty}px,0)`; anel.style.transform = `translate3d(${ax}px,${ay}px,0)`; requestAnimationFrame(seguir); })();
+  $$('.btn-pilula,.btn-branco,.btn-vidro,.btn-borda,.btn-preto,.setas button,.whats').forEach((b) => {
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .25}px ${(e.clientY - r.top - r.height / 2) * .35}px`; });
+    b.addEventListener('pointerleave', () => { b.style.transition += ',translate .6s cubic-bezier(.22,.8,.12,1)'; b.style.translate = '0 0'; });
+  });
+}
+
+/* ---------- Efeitos de rolagem (GSAP + ScrollTrigger) ---------- */
+function efeitos() {
+  if (!temGsap) return;
+  // Títulos entram linha a linha
+  $$('[data-linhas]').forEach((h) => {
+    const ws = dividir(h);
+    gsap.from(ws, { yPercent: 120, rotate: 4, stagger: .05, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
+  });
+  // Blocos sobem e aparecem
+  $$('[data-sobe]').forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
+  // Fotos se revelam de baixo para cima
+  $$('[data-revela]').forEach((el) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%' } });
+    tl.to(el, { clipPath: 'inset(0 0 0% 0)', duration: 1.5, ease: 'expo.inOut' }).to($$('img', el), { scale: 1.12, duration: 2, ease: 'expo.out' }, .2);
+  });
+  // Miniaturas entram em cascata
+  gsap.from('.mini', { y: 60, opacity: 0, clipPath: 'inset(100% 0 0 0)', stagger: .1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.carrossel', start: 'top 88%' } });
+  // Paralaxe
+  $$('[data-paralaxe]').forEach((img) => gsap.fromTo(img, { yPercent: -(+img.dataset.paralaxe * 50) }, { yPercent: +img.dataset.paralaxe * 50, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  // Números contam
+  $$('[data-conta]').forEach((b) => { const o = { v: 0 }; gsap.to(o, { v: +b.dataset.conta, duration: 2, ease: 'expo.out', snap: { v: 1 }, onUpdate: () => (b.textContent = o.v), scrollTrigger: { trigger: b, start: 'top 90%' } }); });
+  // Painéis de acomodação entram em leque
+  gsap.from('.painel', { y: 120, opacity: 0, rotate: 2, stagger: .12, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#paineis', start: 'top 85%' } });
+  // Hero encolhe ao rolar
+  gsap.to('.hero', { scale: .94, borderRadius: 44, opacity: .6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // Experiências: trilho horizontal fixado (computador) ou deslize (celular)
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 981px)', () => {
+    const trilho = $('#exp-trilho');
+    const dist = () => trilho.scrollWidth - innerWidth;
+    const tw = gsap.to(trilho, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#experiencias', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, onUpdate: (s) => { $('#exp-barra').style.transform = `scaleX(${s.progress})`; } } });
+    $$('.exp-card img').forEach((img) => gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
+    $$('.exp-card').forEach((c) => gsap.from(c, { clipPath: 'inset(100% 0 0 0)', duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, containerAnimation: tw, start: 'left 95%' } }));
+    return () => gsap.set(trilho, { x: 0 });
+  });
+  mm.add('(max-width: 980px)', () => { const t = $('#exp-trilho'); t.style.overflowX = 'auto'; t.style.width = '100%'; t.style.scrollSnapType = 'x mandatory'; $$('.exp-card', t).forEach((c) => (c.style.scrollSnapAlign = 'start')); });
+
+  // Restaurante: fotos trocam conforme os momentos do dia
+  const fotosRest = $$('.rest-fotos img');
+  $$('.passo').forEach((p) => ScrollTrigger.create({ trigger: p, start: 'top 65%', end: 'bottom 35%', onToggle: (s) => {
+    if (!s.isActive) return;
+    $$('.passo').forEach((x) => x.classList.toggle('on', x === p));
+    const i = +p.dataset.foto; $('#rest-legenda').textContent = p.dataset.legenda;
+    fotosRest.forEach((img, k) => { if (k === i) { gsap.set(img, { zIndex: 2 }); gsap.fromTo(img, { clipPath: 'inset(100% 0 0 0)', scale: 1.2 }, { clipPath: 'inset(0% 0 0 0)', scale: 1, duration: 1.3, ease: 'expo.inOut' }); } else gsap.set(img, { zIndex: 1 }); });
+  } }));
+  // Reserva: cartão do formulário inclina levemente
+  gsap.from('#form-reserva', { rotateX: 12, y: 80, transformPerspective: 1200, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#contato', start: 'top 75%' } });
+  // Palavra gigante: letras sobem uma a uma
+  gsap.from('#palavra span', { yPercent: 100, stagger: .06, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#palavra', start: 'top 95%' } });
+  ScrollTrigger.refresh();
+}
+
+efeitos();
+abertura();
+aoRolar();
+</script>
+</body>
+</html>
