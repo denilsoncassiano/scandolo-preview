@@ -104,7 +104,7 @@ html:not(.js) .loader{display:none}
 .hero-conteudo{position:absolute;z-index:3;left:clamp(24px,4.6vw,72px);bottom:clamp(28px,7vh,64px);right:clamp(24px,4.6vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:2rem}
 .olho{font:500 .74rem/1.2 var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:.9;margin-bottom:1.2rem;display:block}
 .hero h1{font-size:clamp(2.4rem,4.4vw,4.4rem);font-weight:500;letter-spacing:-.055em;line-height:.96;max-width:13ch}
-.linha-m{display:block;overflow:hidden;padding:.14em .02em .18em;margin:-.14em -.02em -.18em}
+.linha-m{display:block;overflow:hidden;padding:.24em .16em .34em .08em;margin:-.24em -.16em -.34em -.08em}
 .linha-m > span{display:inline-block;will-change:transform}
 .hero .acoes{display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap}
 .btn-branco{display:inline-flex;align-items:center;gap:.7rem;padding:.75rem 1.2rem .75rem .75rem;border-radius:10px;background:#fff;color:var(--ink);font-weight:600;font-size:.92rem;transition:transform .5s var(--ease),box-shadow .5s}
@@ -314,7 +314,7 @@ html:not(.js) .loader{display:none}
 .rodape .cols a{display:block;padding:.2rem 0;transition:transform .4s var(--ease)}
 .rodape .cols a:hover{transform:translateX(6px)}
 .rodape .chamada{font:400 clamp(1.6rem,2.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.04em;max-width:16ch}
-.palavra{font:500 clamp(3rem,14vw,15rem)/.8 var(--display);letter-spacing:-.075em;margin:clamp(30px,5vw,60px) 0 18px;white-space:nowrap;display:flex;justify-content:space-between;overflow:hidden}
+.palavra{font:500 clamp(2.6rem,10vw,12rem)/.8 var(--display);letter-spacing:-.075em;margin:clamp(30px,5vw,60px) 0 18px;padding:.05em .1em .12em 0;white-space:nowrap;display:flex;justify-content:flex-start;overflow:hidden}
 .palavra span{display:inline-block;will-change:transform}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;color:var(--muted);font-size:.8rem}
 
@@ -621,6 +621,21 @@ const irPara = (alvo) => { const el = typeof alvo === 'string' ? $(alvo) : alvo;
 $$('[data-link]').forEach((a) => a.addEventListener('click', (e) => { const h = a.getAttribute('href'); if (h && h.startsWith('#')) { e.preventDefault(); fecharMenu(); irPara(h === '#inicio' ? document.body : h); } }));
 
 /* ---------- Divide títulos em linhas (palavras com máscara) ---------- */
+/* Palavra gigante do rodapé: a fonte se ajusta para o nome caber inteiro na largura, qualquer que seja o nome */
+function ajustarPalavra(p) {
+  if (!p) return;
+  const medir = () => {
+    p.style.fontSize = '';
+    const fs = parseFloat(getComputedStyle(p).fontSize);
+    const larg = [...p.children].reduce((s, el) => s + el.offsetWidth, 0) + fs * .12;
+    const util = p.clientWidth - parseFloat(getComputedStyle(p).paddingRight);
+    if (larg > util) p.style.fontSize = (fs * util / larg) + 'px';
+  };
+  medir();
+  if (document.fonts) document.fonts.ready.then(medir);
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(medir, 150); });
+}
+
 function dividir(el) {
   const html = el.innerHTML.split(/<br\s*\/?>/i);
   el.innerHTML = html.map((linha) => linha.trim().split(/\s+/).map((w) => `<span class="linha-m" style="display:inline-block"><span>${w}</span></span>`).join(' ')).join('<br>');
@@ -653,7 +668,7 @@ const olhoEl = $('#hero-olho'), tituloEl = $('#hero-titulo');
 function animarTitulo(texto, entrada = true) {
   tituloEl.textContent = texto;
   const ws = dividir(tituloEl);
-  if (temGsap) gsap.fromTo(ws, { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, stagger: .045, duration: 1.2, ease: 'expo.out' });
+  if (temGsap) gsap.fromTo(ws, { yPercent: 165, rotate: 3 }, { yPercent: 0, rotate: 0, stagger: .045, duration: 1.2, ease: 'expo.out' });
 }
 function irSlide(n) {
   if (n === atual) return;
@@ -666,7 +681,7 @@ function irSlide(n) {
     gsap.fromTo($('img', para), { scale: 1.35, xPercent: 8 }, { scale: 1.08, xPercent: 0, duration: 2.4, ease: 'expo.out' });
     gsap.to($('img', de), { xPercent: -12, duration: 1.5, ease: 'expo.inOut', onComplete: () => gsap.set($('img', de), { xPercent: 0 }) });
     const ws = $$('.linha-m > span', tituloEl);
-    gsap.to(ws, { yPercent: -115, stagger: .025, duration: .6, ease: 'expo.in', onComplete: () => animarTitulo(para.dataset.titulo) });
+    gsap.to(ws, { yPercent: -165, stagger: .025, duration: .6, ease: 'expo.in', onComplete: () => animarTitulo(para.dataset.titulo) });
     gsap.fromTo(olhoEl, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: .4, onComplete: () => { olhoEl.textContent = para.dataset.olho; gsap.to(olhoEl, { opacity: .9, y: 0, duration: .6 }); } });
   } else { de.classList.remove('on'); para.classList.add('on'); tituloEl.textContent = para.dataset.titulo; olhoEl.textContent = para.dataset.olho; }
   para.classList.add('on');
@@ -898,7 +913,7 @@ function efeitos() {
   // Títulos entram linha a linha
   $$('[data-linhas]').forEach((h) => {
     const ws = dividir(h);
-    gsap.from(ws, { yPercent: 120, rotate: 4, stagger: .05, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
+    gsap.from(ws, { yPercent: 170, rotate: 4, stagger: .05, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
   });
   // Blocos sobem e aparecem
   $$('[data-sobe]').forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
@@ -941,7 +956,8 @@ function efeitos() {
   // Reserva: cartão do formulário inclina levemente
   gsap.from('#form-reserva', { rotateX: 12, y: 80, transformPerspective: 1200, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#contato', start: 'top 75%' } });
   // Palavra gigante: letras sobem uma a uma
-  gsap.from('#palavra span', { yPercent: 100, stagger: .06, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#palavra', start: 'top 95%' } });
+  ajustarPalavra($('#palavra'));
+  gsap.from('#palavra span', { yPercent: 135, stagger: .06, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '#palavra', start: 'top 95%' } });
   ScrollTrigger.refresh();
 }
 
